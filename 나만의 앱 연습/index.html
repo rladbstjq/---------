@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>공강모해 — 공강 시간 맞춤 활동 추천 플래너</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-hover: #4338ca;
+      --secondary: #06b6d4;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --gray-900: #0f172a;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--gray-900);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 440px;
+      min-width: 360px;
+      background-color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 상단 테스트 도구 바 (AGENTS.md 필수) */
+    .test-bar {
+      background-color: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .test-badge {
+      background: #1e293b;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .test-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-test {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn-test:hover { background: #2563eb; }
+    .btn-test.btn-reset { background: #ef4444; }
+    .btn-test.btn-reset:hover { background: #dc2626; }
+
+    /* 헤더 */
+    .app-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--gray-100);
+      background: #fff;
+    }
+    .app-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.3px;
+    }
+    .app-date-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* 본문 영역 */
+    .app-body {
+      flex: 1;
+      padding: 14px 16px 85px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    /* 카드 */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 1. 입력값 선택 (시간/인원) */
+    .select-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .btn-group-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .select-btn {
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease-in-out;
+    }
+    .select-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn-generate {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+      transition: opacity 0.2s;
+    }
+    .btn-generate:hover { opacity: 0.95; }
+
+    /* 타임라인 코스 카드 */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+    .timeline-item {
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .timeline-item.completed {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.75;
+    }
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .time-slot-tag {
+      background: #1e293b;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .category-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .cat-놀이 { background: #fef3c7; color: #b45309; }
+    .cat-휴식 { background: #ecfdf5; color: #047857; }
+    .cat-학업 { background: #eff6ff; color: #1d4ed8; }
+    .cat-식음 { background: #fce7f3; color: #be185d; }
+
+    .item-main {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .item-icon {
+      font-size: 26px;
+      line-height: 1;
+      padding-top: 2px;
+    }
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 3px;
+    }
+    .completed .item-title {
+      text-decoration: line-through;
+      color: var(--gray-500);
+    }
+    .item-desc {
+      font-size: 12px;
+      color: var(--gray-500);
+      line-height: 1.4;
+    }
+
+    /* 카드 하단 액션 버튼들 */
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--gray-200);
+    }
+    .btn-act {
+      flex: 1;
+      height: 34px;
+      border: 1px solid var(--gray-300);
+      background: #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--gray-700);
+      transition: background 0.15s;
+    }
+    .btn-act:hover { background: var(--gray-100); }
+    .btn-act.btn-complete {
+      background: var(--success-light);
+      border-color: #a7f3d0;
+      color: var(--success);
+      font-weight: 700;
+    }
+    .btn-act.btn-complete.active {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .btn-act.btn-fav.active {
+      background: var(--warning-light);
+      color: #b45309;
+      border-color: #fde68a;
+    }
+    .btn-act.btn-exclude {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-act.btn-exclude:hover {
+      background: var(--danger-light);
+    }
+
+    /* 찜 목록 화면 */
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+    }
+    .fav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .fav-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .btn-del-fav {
+      background: none;
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* 4. 통계 / 참여율 막대그래프 */
+    .stat-card-total {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #fff;
+      border: none;
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+    .stat-total-label { font-size: 12px; opacity: 0.9; }
+    .stat-total-val { font-size: 26px; font-weight: 800; margin-top: 2px; }
+
+    .chart-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chart-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chart-row-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chart-bar-bg {
+      height: 10px;
+      background: var(--gray-200);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+    .chart-bar-fill.highlight {
+      background: var(--primary);
+    }
+
+    .unused-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .unused-chip {
+      background: var(--gray-100);
+      border: 1px solid var(--gray-300);
+      padding: 4px 9px;
+      border-radius: 14px;
+      font-size: 12px;
+      color: var(--gray-700);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--gray-500);
+      font-size: 13px;
+    }
+
+    /* 하단 탭 바 */
+    .bottom-tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      min-width: 360px;
+      background: #ffffff;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      height: 62px;
+      z-index: 100;
+    }
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--gray-500);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      gap: 4px;
+      transition: color 0.15s;
+    }
+    .tab-btn .tab-icon { font-size: 19px; }
+    .tab-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- 상단 테스트 도구 (AGENTS.md 필수) -->
+    <div class="test-bar">
+      <span class="test-badge">테스트 도구</span>
+      <div class="test-actions">
+        <button class="btn-test" id="btnNextDay" title="가상 오늘 날짜 하루 이동">다음 날로 이동 ⏩</button>
+        <button class="btn-test btn-reset" id="btnReset" title="모든 데이터 초기화">처음부터 다시 🔄</button>
+      </div>
+    </div>
+
+    <!-- 앱 헤더 -->
+    <header class="app-header">
+      <div class="app-header-top">
+        <h1 class="app-title">공강모해 🎯</h1>
+        <span class="app-date-badge" id="displayAppDate">11월 25일</span>
+      </div>
+      <p class="app-subtitle">지루한 공강 시간을 알차고 즐겁게 바꿔주는 맞춤 플래너</p>
+    </header>
+
+    <!-- 탭별 메인 뷰 -->
+    <main class="app-body" id="mainContainer">
+      <!-- 동적 렌더링 -->
+    </main>
+
+    <!-- 하단 탭 네비게이션 -->
+    <nav class="bottom-tab-bar">
+      <button class="tab-btn active" data-tab="recommend" id="tabRecommend">
+        <span class="tab-icon">🎯</span>
+        <span>코스 추천</span>
+      </button>
+      <button class="tab-btn" data-tab="saved" id="tabSaved">
+        <span class="tab-icon">⭐</span>
+        <span>찜 보관함</span>
+      </button>
+      <button class="tab-btn" data-tab="stats" id="tabStats">
+        <span class="tab-icon">📊</span>
+        <span>참여율 통계</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ==========================================================
+       공강모해 — 공강시간 맞춤 활동 추천 웹앱
+       - AGENTS.md 조건 준수 (HTML/CSS/JS 단일 파일, localStorage 저장)
+       - LocalStorage Key: gonggang_mohae_state_v1
+       ========================================================== */
+
+    const STORAGE_KEY = 'gonggang_mohae_state_v1';
+
+    // 기본 활동 데이터베이스 (현실적 대학가 활동)
+    const ACTIVITY_POOL = [
+      {
+        id: 'cafe_study',
+        title: '조용한 카페에서 과제/공부',
+        category: '학업',
+        icon: '☕',
+        solo: true,
+        group: true,
+        desc: '분위기 좋은 창가 자리에서 밀린 과제를 해결하고 뿌듯함을 챙겨보세요.'
+      },
+      {
+        id: 'coin_karaoke',
+        title: '코인노래방 스트레스 해소',
+        category: '놀이',
+        icon: '🎤',
+        solo: true,
+        group: true,
+        desc: '애창곡 5~6곡 시원하게 부르고 공강 텐션을 최고로 올려보세요!'
+      },
+      {
+        id: 'campus_walk',
+        title: '캠퍼스 산책 & 힐링 걷기',
+        category: '휴식',
+        icon: '🌳',
+        solo: true,
+        group: true,
+        desc: '맑은 바람을 쐬며 교내 산책로를 가볍게 걸으며 머리를 식혀보세요.'
+      },
+      {
+        id: 'library_rest',
+        title: '중앙도서관 쉼터 꿀잠 충전',
+        category: '휴식',
+        icon: '🛋️',
+        solo: true,
+        group: false,
+        desc: '조용하고 아늑한 도서관 휴게실/수면실에서 꿀 같은 30분 낮잠 즐기기.'
+      },
+      {
+        id: 'solo_food',
+        title: '대학가 혼밥 맛집 탐방',
+        category: '식음',
+        icon: '🍜',
+        solo: true,
+        group: false,
+        desc: '눈치 보지 않고 편안하게 즐기는 가성비 최고 1인 식당 탐방!'
+      },
+      {
+        id: 'convenience_snack',
+        title: '편의점 꿀조합 간식 타임',
+        category: '식음',
+        icon: '🥪',
+        solo: true,
+        group: true,
+        desc: '편의점 신상 삼각김밥과 음료수로 소소하지만 확실한 당 충전.'
+      },
+      {
+        id: 'billiards',
+        title: '당구/포켓볼 내기 한판',
+        category: '놀이',
+        icon: '🎱',
+        solo: false,
+        group: true,
+        desc: '친구와 시원한 음료수 내기 포켓볼이나 4구 한판 승부!'
+      },
+      {
+        id: 'board_game',
+        title: '보드게임 카페 두뇌 대결',
+        category: '놀이',
+        icon: '🎲',
+        solo: false,
+        group: true,
+        desc: '루미큐브, 스플렌더 등 친구와 함께 신나는 보드게임 배틀.'
+      },
+      {
+        id: 'pc_bang',
+        title: 'PC방 칼바람/배그 듀오',
+        category: '놀이',
+        icon: '🖥️',
+        solo: true,
+        group: true,
+        desc: '친구와 나란히 앉아 게임 1~2판 돌리며 환상의 팀워크 발휘!'
+      },
+      {
+        id: 'group_food',
+        title: '대학가 맛집 점심 수다',
+        category: '식음',
+        icon: '🍕',
+        solo: false,
+        group: true,
+        desc: '친구들과 맛있는 음식 먹으며 공강 시간 폭풍 수다 떨기.'
+      },
+      {
+        id: 'dessert_cafe',
+        title: '디저트 카페 감성 힐링',
+        category: '식음',
+        icon: '🍰',
+        solo: false,
+        group: true,
+        desc: '달콤한 조각케이크와 아메리카노 마시며 여유 즐기기.'
+      }
+    ];
+
+    // 앱 기본 상태
+    let state = {
+      currentDate: '2026-11-25',
+      activeTab: 'recommend',   // 'recommend' | 'saved' | 'stats'
+      selectedHours: 2,         // 1, 2, 3, 4
+      selectedGroup: 'solo',    // 'solo' | 'group'
+      currentCourse: [],        // [{ id, completed: false }]
+      savedIds: [],             // 찜한 활동 ID 목록
+      excludedIds: [],          // 추천 제외 ID 목록
+      historyCounts: {}         // { activityId: count }
+    };
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // 날짜 포맷 (YYYY-MM-DD -> M월 D일)
+    function formatDateKorean(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length < 3) return dateStr;
+      return `${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일`;
+    }
+
+    // 다음 날짜 구하기 (+1일)
+    function getNextDateStr(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + 1);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // 로컬 스토리지 동기화
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    /* ==========================================================
+       핵심 추천 로직 (초안 생성 & 재조율)
+       ========================================================== */
+
+    function generateCourse() {
+      const hours = state.selectedHours;
+      const isSolo = state.selectedGroup === 'solo';
+
+      // 1. 후보군 필터링 (인원 조건 및 제외 목록 반영)
+      const candidates = ACTIVITY_POOL.filter(act => {
+        if (state.excludedIds.includes(act.id)) return false;
+        if (isSolo && !act.solo) return false;
+        if (!isSolo && !act.group) return false;
+        return true;
+      });
+
+      if (candidates.length === 0) {
+        state.currentCourse = [];
+        return;
+      }
+
+      // 셔플 알고리즘
+      const shuffled = [...candidates].sort(() => 0.5 - Math.random());
+
+      // 카테고리 다양성을 고려하여 hours 개수만큼 추출
+      const selected = [];
+      const usedCategories = new Set();
+
+      // 1차: 서로 다른 카테고리 우선 선택
+      for (const act of shuffled) {
+        if (selected.length >= hours) break;
+        if (!usedCategories.has(act.category)) {
+          selected.push(act);
+          usedCategories.add(act.category);
+        }
+      }
+
+      // 2차: 개수가 부족하면 남은 후보에서 채우기
+      if (selected.length < hours) {
+        for (const act of shuffled) {
+          if (selected.length >= hours) break;
+          if (!selected.includes(act)) {
+            selected.push(act);
+          }
+        }
+      }
+
+      state.currentCourse = selected.map(act => ({
+        id: act.id,
+        completed: false
+      }));
+
+      saveState();
+    }
+
+    /* ==========================================================
+       화면 렌더링
+       ========================================================== */
+
+    function render() {
+      document.getElementById('displayAppDate').innerText = formatDateKorean(state.currentDate);
+
+      // 하단 탭 활성화 상태
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
+      const container = document.getElementById('mainContainer');
+
+      if (state.activeTab === 'recommend') {
+        renderRecommendTab(container);
+      } else if (state.activeTab === 'saved') {
+        renderSavedTab(container);
+      } else if (state.activeTab === 'stats') {
+        renderStatsTab(container);
+      }
+    }
+
+    // 1. 추천 탭 (입력값 -> 초안 타임라인)
+    function renderRecommendTab(container) {
+      if (state.currentCourse.length === 0) {
+        generateCourse();
+      }
+
+      let html = `
+        <!-- 공강 시간 & 인원 선택 카드 -->
+        <div class="card">
+          <label class="select-label">⏱️ 공강 시간 선택</label>
+          <div class="btn-group">
+            ${[1, 2, 3, 4].map(h => `
+              <button class="select-btn ${state.selectedHours === h ? 'active' : ''}" data-hour="${h}">
+                ${h}시간
+              </button>
+            `).join('')}
+          </div>
+
+          <label class="select-label">👥 함께하는 인원</label>
+          <div class="btn-group btn-group-2">
+            <button class="select-btn ${state.selectedGroup === 'solo' ? 'active' : ''}" data-group="solo">
+              혼자 (1인)
+            </button>
+            <button class="select-btn ${state.selectedGroup === 'group' ? 'active' : ''}" data-group="group">
+              함께 (2인 이상)
+            </button>
+          </div>
+
+          <button class="btn-generate" id="btnRegenerate">
+            <span>🎲</span> 맞춤 코스 추천받기
+          </button>
+        </div>
+
+        <!-- 추천 코스 타임라인 -->
+        <div class="card">
+          <div class="card-title">
+            <span>📍 오늘의 ${state.selectedHours}시간 추천 코스</span>
+            <span style="font-size: 12px; color: var(--gray-500); font-weight: normal;">
+              ${state.selectedGroup === 'solo' ? '혼자 힐링 코스' : '친구와 함께 코스'}
+            </span>
+          </div>
+
+          <div class="timeline-container">
+      `;
+
+      if (state.currentCourse.length === 0) {
+        html += `<div class="empty-state">추천 가능한 활동이 없습니다. 제외 목록을 확인해 주세요.</div>`;
+      } else {
+        state.currentCourse.forEach((item, index) => {
+          const act = ACTIVITY_POOL.find(a => a.id === item.id);
+          if (!act) return;
+
+          const isSaved = state.savedIds.includes(act.id);
+          const isCompleted = item.completed;
+
+          html += `
+            <div class="timeline-item ${isCompleted ? 'completed' : ''}">
+              <div class="timeline-header">
+                <span class="time-slot-tag">⏳ ${index + 1}교시 (1시간)</span>
+                <span class="category-tag cat-${act.category}">${act.category}</span>
+              </div>
+              <div class="item-main">
+                <div class="item-icon">${act.icon}</div>
+                <div class="item-info">
+                  <div class="item-title">${act.title}</div>
+                  <div class="item-desc">${act.desc}</div>
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="btn-act btn-complete ${isCompleted ? 'active' : ''}" data-action="complete" data-id="${act.id}">
+                  ${isCompleted ? '✓ 완료됨' : '활동 완료'}
+                </button>
+                <button class="btn-act btn-fav ${isSaved ? 'active' : ''}" data-action="fav" data-id="${act.id}">
+                  ${isSaved ? '⭐ 찜취소' : '⭐ 찜하기'}
+                </button>
+                <button class="btn-act btn-exclude" data-action="exclude" data-id="${act.id}" title="앞으로 추천받지 않기">
+                  ❌ 제외
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      // 이벤트 바인딩
+      // 시간 선택
+      container.querySelectorAll('[data-hour]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedHours = parseInt(btn.dataset.hour, 10);
+          generateCourse();
+          render();
+          showToast(`${state.selectedHours}시간 코스로 재구성했습니다.`);
+        });
+      });
+
+      // 인원 선택
+      container.querySelectorAll('[data-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedGroup = btn.dataset.group;
+          generateCourse();
+          render();
+          showToast(`${state.selectedGroup === 'solo' ? '혼자' : '함께'} 코스로 변경했습니다.`);
+        });
+      });
+
+      // 다시 추천 버튼
+      const btnRegen = container.querySelector('#btnRegenerate');
+      if (btnRegen) {
+        btnRegen.addEventListener('click', () => {
+          generateCourse();
+          render();
+          showToast('새로운 추천 코스가 도착했습니다! ✨');
+        });
+      }
+
+      // 카드 액션 버튼들
+      container.querySelectorAll('.btn-act').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          handleCardAction(action, id);
+        });
+      });
+    }
+
+    // 2. 찜 보관함 탭
+    function renderSavedTab(container) {
+      let html = `
+        <div class="card">
+          <div class="card-title">
+            <span>⭐ 나중에 하고 싶은 찜 목록</span>
+            <span style="font-size: 12px; color: var(--gray-500); font-weight: normal;">
+              총 ${state.savedIds.length}개 보관 중
+            </span>
+          </div>
+      `;
+
+      if (state.savedIds.length === 0) {
+        html += `
+          <div class="empty-state">
+            아직 찜한 활동이 없습니다.<br>
+            코스 추천 카드에서 [⭐ 찜하기]를 눌러 저장해 보세요!
+          </div>
+        `;
+      } else {
+        html += `<div class="fav-list">`;
+        state.savedIds.forEach(id => {
+          const act = ACTIVITY_POOL.find(a => a.id === id);
+          if (!act) return;
+
+          html += `
+            <div class="fav-item">
+              <div class="fav-left">
+                <span style="font-size: 22px;">${act.icon}</span>
+                <div>
+                  <div class="fav-title">${act.title}</div>
+                  <span class="category-tag cat-${act.category}" style="margin-top: 4px; display: inline-block;">${act.category}</span>
+                </div>
+              </div>
+              <button class="btn-del-fav" data-id="${act.id}">삭제</button>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      // 찜 삭제 이벤트
+      container.querySelectorAll('.btn-del-fav').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          state.savedIds = state.savedIds.filter(item => item !== id);
+          saveState();
+          render();
+          showToast('찜 보관함에서 삭제되었습니다.');
+        });
+      });
+    }
+
+    // 3. 참여율 통계 탭
+    function renderStatsTab(container) {
+      const totalActivitiesCount = ACTIVITY_POOL.length;
+      const historyKeys = Object.keys(state.historyCounts);
+      const totalCompleted = Object.values(state.historyCounts).reduce((a, b) => a + b, 0);
+
+      // 미참여 활동 목록
+      const unusedActivities = ACTIVITY_POOL.filter(act => !state.historyCounts[act.id] || state.historyCounts[act.id] === 0);
+
+      let html = `
+        <!-- 누적 활동 요약 카드 -->
+        <div class="stat-card-total">
+          <div class="stat-total-label">지금까지 완료한 공강 활동</div>
+          <div class="stat-total-val">${totalCompleted}회 완료 🎉</div>
+        </div>
+
+        <!-- 활동별 참여율 막대그래프 -->
+        <div class="card">
+          <div class="card-title">
+            <span>📊 활동별 참여율 통계</span>
+            <span style="font-size: 11px; color: var(--gray-500); font-weight: normal;">다양한 활동에 도전해 보세요!</span>
+          </div>
+      `;
+
+      if (totalCompleted === 0) {
+        html += `
+          <div class="empty-state">
+            아직 완료한 활동이 없습니다.<br>
+            코스 카드에서 [활동 완료]를 눌러 기록을 남겨보세요!
+          </div>
+        `;
+      } else {
+        html += `<div class="chart-container">`;
+
+        // 횟수 내림차순 정렬
+        const sortedActivities = ACTIVITY_POOL
+          .map(act => ({
+            ...act,
+            count: state.historyCounts[act.id] || 0,
+            percent: totalCompleted > 0 ? Math.round(((state.historyCounts[act.id] || 0) / totalCompleted) * 100) : 0
+          }))
+          .filter(act => act.count > 0)
+          .sort((a, b) => b.count - a.count);
+
+        sortedActivities.forEach(act => {
+          const isDominant = act.percent >= 40; // 40% 이상 차지 시 강조
+          html += `
+            <div class="chart-row">
+              <div class="chart-row-header">
+                <span>${act.icon} ${act.title}</span>
+                <span><b>${act.count}회</b> (${act.percent}%)</span>
+              </div>
+              <div class="chart-bar-bg">
+                <div class="chart-bar-fill ${isDominant ? 'highlight' : ''}" style="width: ${act.percent}%;"></div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+
+      // 아직 안 해본 활동 카드
+      html += `
+        <div class="card">
+          <div class="card-title">
+            <span>💡 아직 안 해본 공강 활동 (${unusedActivities.length}개)</span>
+          </div>
+          <div class="unused-list">
+            ${unusedActivities.map(act => `
+              <div class="unused-chip">${act.icon} ${act.title}</div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // 추천 제외 목록 복구 관리 카드
+      if (state.excludedIds.length > 0) {
+        html += `
+          <div class="card">
+            <div class="card-title">
+              <span style="color: var(--danger);">🚫 추천 제외 목록 (${state.excludedIds.length}개)</span>
+            </div>
+            <div style="font-size: 12px; color: var(--gray-500); margin-bottom: 8px;">
+              추천에서 배제된 항목입니다. '복구'를 누르면 다시 추천에 포함됩니다.
+            </div>
+            <div class="fav-list">
+              ${state.excludedIds.map(id => {
+                const act = ACTIVITY_POOL.find(a => a.id === id);
+                if (!act) return '';
+                return `
+                  <div class="fav-item">
+                    <span>${act.icon} ${act.title}</span>
+                    <button class="btn-act" style="flex: initial; padding: 2px 8px; height: 26px;" data-restore-id="${act.id}">
+                      복구
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      // 제외 복구 버튼 이벤트
+      container.querySelectorAll('[data-restore-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.restoreId;
+          state.excludedIds = state.excludedIds.filter(item => item !== id);
+          saveState();
+          render();
+          showToast('추천 목록에 다시 포함되었습니다!');
+        });
+      });
+    }
+
+    /* ==========================================================
+       카드 인터랙션 핸들러
+       ========================================================== */
+
+    function handleCardAction(action, id) {
+      if (action === 'complete') {
+        const item = state.currentCourse.find(c => c.id === id);
+        if (item) {
+          item.completed = !item.completed;
+          if (item.completed) {
+            state.historyCounts[id] = (state.historyCounts[id] || 0) + 1;
+            showToast('활동을 완료했습니다! 참여율이 올라갔어요 👏');
+          } else {
+            state.historyCounts[id] = Math.max(0, (state.historyCounts[id] || 0) - 1);
+            showToast('활동 완료를 취소했습니다.');
+          }
+          saveState();
+          render();
+        }
+      } else if (action === 'fav') {
+        if (state.savedIds.includes(id)) {
+          state.savedIds = state.savedIds.filter(item => item !== id);
+          showToast('찜 보관함에서 제거되었습니다.');
+        } else {
+          state.savedIds.push(id);
+          showToast('찜 보관함에 저장되었습니다! ⭐');
+        }
+        saveState();
+        render();
+      } else if (action === 'exclude') {
+        if (!state.excludedIds.includes(id)) {
+          state.excludedIds.push(id);
+        }
+        // 해당 카드를 즉시 다른 대체 활동으로 1초 만에 교체
+        const isSolo = state.selectedGroup === 'solo';
+        const currentIds = state.currentCourse.map(c => c.id);
+        const alternative = ACTIVITY_POOL.find(act => {
+          if (state.excludedIds.includes(act.id)) return false;
+          if (currentIds.includes(act.id)) return false;
+          if (isSolo && !act.solo) return false;
+          if (!isSolo && !act.group) return false;
+          return true;
+        });
+
+        const targetIndex = state.currentCourse.findIndex(c => c.id === id);
+        if (targetIndex !== -1) {
+          if (alternative) {
+            state.currentCourse[targetIndex] = { id: alternative.id, completed: false };
+            showToast('해당 활동을 제외하고 새로운 활동으로 교체했습니다!');
+          } else {
+            state.currentCourse.splice(targetIndex, 1);
+            showToast('해당 활동을 제외했습니다.');
+          }
+        }
+        saveState();
+        render();
+      }
+    }
+
+    /* ==========================================================
+       글로벌 이벤트 및 테스트 도구 (AGENTS.md)
+       ========================================================== */
+
+    // 탭 전환
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+      });
+    });
+
+    // 테스트 1: 다음 날로 이동
+    document.getElementById('btnNextDay').addEventListener('click', () => {
+      state.currentDate = getNextDateStr(state.currentDate);
+      // 새로운 날이 되었으므로 새로운 추천 코스 자동 생성
+      generateCourse();
+      saveState();
+      render();
+      showToast(`하루가 지나 ${formatDateKorean(state.currentDate)}이 되었습니다. 새로운 코스를 확인해 보세요!`);
+    });
+
+    // 테스트 2: 처음부터 다시 (초기화)
+    document.getElementById('btnReset').addEventListener('click', () => {
+      const ok = confirm('모든 참여 기록, 찜 목록, 설정이 초기화됩니다.\n정말 처음부터 다시 시작하시겠습니까?');
+      if (ok) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          currentDate: '2026-11-25',
+          activeTab: 'recommend',
+          selectedHours: 2,
+          selectedGroup: 'solo',
+          currentCourse: [],
+          savedIds: [],
+          excludedIds: [],
+          historyCounts: {}
+        };
+        generateCourse();
+        render();
+        showToast('모든 데이터가 초기화되었습니다.');
+      }
+    });
+
+    // 초기 실행
+    loadState();
+    if (state.currentCourse.length === 0) {
+      generateCourse();
+    }
+    render();
+  </script>
+</body>
+</html>
